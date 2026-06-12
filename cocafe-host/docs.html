@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CoCafe Host Portal — Project Documentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1c8a5b;
+    --green-weak: #e8f3ec;
+    --clay: #b1603f;
+    --amber: #c08a2d;
+    --ink: #1a1916;
+    --ink-2: #5a5751;
+    --muted: #9a9691;
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --border: #e5e3de;
+    --r: 10px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    line-height: 1.6;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Cover page */
+  .cover {
+    height: 100vh;
+    min-height: 800px;
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 72px 80px;
+    page-break-after: always;
+  }
+  .cover-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #1c8a5b;
+    margin-bottom: 32px;
+  }
+  .cover-title {
+    font-size: 54px;
+    font-weight: 900;
+    letter-spacing: -.03em;
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  .cover-sub {
+    font-size: 18px;
+    color: rgba(255,255,255,.55);
+    max-width: 500px;
+    line-height: 1.5;
+    margin-bottom: 48px;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 40px;
+  }
+  .cover-meta-item label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 4px;
+  }
+  .cover-meta-item span {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,.85);
+  }
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(28,138,91,.25);
+    border: 1px solid rgba(28,138,91,.5);
+    color: #5dcea0;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Content pages */
+  .page-wrap {
+    padding: 60px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 56px;
+    page-break-inside: avoid;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin-bottom: 14px;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  h2:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  p { color: var(--ink-2); margin-bottom: 12px; line-height: 1.7; }
+
+  strong { color: var(--ink); font-weight: 700; }
+
+  /* Table of contents */
+  .toc-list { list-style: none; }
+  .toc-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .toc-num {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 22px;
+  }
+  .toc-label { font-weight: 600; color: var(--ink); flex: 1; }
+  .toc-dots { flex: 1; border-bottom: 2px dotted var(--border); margin: 0 8px; position: relative; top: -3px; }
+  .toc-page { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; color: var(--muted); }
+
+  /* Highlight box */
+  .highlight {
+    padding: 18px 20px;
+    border-radius: var(--r);
+    background: var(--green-weak);
+    border-left: 3px solid var(--green);
+    margin-bottom: 20px;
+  }
+  .highlight.amber { background: #fef6e8; border-color: var(--amber); }
+  .highlight.clay { background: #fdf0eb; border-color: var(--clay); }
+  .highlight.gray { background: var(--bg); border-color: var(--border); }
+
+  .highlight p { margin-bottom: 0; color: var(--ink-2); }
+  .highlight strong { color: var(--ink); }
+
+  /* File table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 13px;
+  }
+  thead th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 10px 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  tbody td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  .filename {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .file-type {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .type-html { background: #fff0e6; color: #c06020; }
+  .type-css  { background: #e8f0ff; color: #2050c0; }
+  .type-js   { background: #fffce6; color: #9a7200; }
+  .type-jsx  { background: var(--green-weak); color: #136544; }
+  .type-cfg  { background: var(--bg); color: var(--muted); }
+
+  /* Step list */
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .steps li::before {
+    content: counter(step);
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-body h3 { margin-bottom: 3px; }
+  .step-body p { margin-bottom: 0; }
+
+  /* Code block */
+  pre {
+    background: #1a1916;
+    color: #d4d0c8;
+    padding: 16px 18px;
+    border-radius: var(--r);
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  pre .kw { color: #5dcea0; }
+  pre .str { color: #f0b060; }
+  pre .cmt { color: #6a6660; }
+  pre .num { color: #80b8ff; }
+
+  /* Nav map */
+  .nav-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .nav-card {
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px;
+  }
+  .nav-group {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .nav-item:last-child { border-bottom: none; }
+  .nav-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--green-weak);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  /* Feature grid */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .feature-card {
+    padding: 16px;
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .feature-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--green-weak);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .feature-card h3 { font-size: 13px; margin-bottom: 4px; }
+  .feature-card p { font-size: 12px; margin-bottom: 0; color: var(--ink-2); line-height: 1.5; }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge.green { background: var(--green-weak); color: var(--green); }
+  .badge.amber { background: #fef6e8; color: var(--amber); }
+  .badge.gray { background: var(--bg); color: var(--muted); }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* Page break */
+  .break { page-break-before: always; }
+
+  /* Footer */
+  .footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  @media print {
+    body { background: white; }
+    .cover { page-break-after: always; }
+    .break { page-break-before: always; }
+    .section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ COVER PAGE ═══════════════ -->
+<div class="cover">
+  <div class="cover-tag">Project Documentation · 2026</div>
+  <div class="cover-badge"><span class="dot"></span> Frontend-only · No build step</div>
+  <div class="cover-title">CoCafe<br>Host Portal</div>
+  <div class="cover-sub">A fully interactive host-side management interface for CoCafe — a two-sided café workspace booking marketplace based in Chennai, India.</div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <label>Project type</label>
+      <span>Web Application (SPA)</span>
+    </div>
+    <div class="cover-meta-item">
+      <label>Stack</label>
+      <span>React 18 · CDN · No build</span>
+    </div>
+    <div class="cover-meta-item">
+      <label>Locale</label>
+      <span>Chennai, Tamil Nadu · ₹ INR</span>
+    </div>
+    <div class="cover-meta-item">
+      <label>Total files</label>
+      <span>16 files</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONTENT ═══════════════ -->
+<div class="page-wrap">
+
+  <!-- Table of Contents -->
+  <div class="section">
+    <div class="section-label">Index</div>
+    <h1>Table of Contents</h1>
+    <ul class="toc-list">
+      <li><span class="toc-num">01</span><span class="toc-label">What is CoCafe Host Portal?</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+      <li><span class="toc-num">02</span><span class="toc-label">Purpose & Use Cases</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+      <li><span class="toc-num">03</span><span class="toc-label">How to Run the Project</span><span class="toc-dots"></span><span class="toc-page">4</span></li>
+      <li><span class="toc-num">04</span><span class="toc-label">Backend & Technology Stack</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+      <li><span class="toc-num">05</span><span class="toc-label">Login & Logout</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+      <li><span class="toc-num">06</span><span class="toc-label">How a Host Uses the Portal</span><span class="toc-dots"></span><span class="toc-page">6</span></li>
+      <li><span class="toc-num">07</span><span class="toc-label">Project Files — All 16 Files Explained</span><span class="toc-dots"></span><span class="toc-page">8</span></li>
+    </ul>
+  </div>
+
+  <hr />
+
+  <!-- 01 What is it -->
+  <div class="section break">
+    <div class="section-label">01 — Overview</div>
+    <h1>What is CoCafe Host Portal?</h1>
+
+    <p><strong>CoCafe</strong> is a two-sided marketplace where café owners ("hosts") rent out desk space to remote workers and freelancers ("guests") who need a productive workspace for a few hours or a full day.</p>
+
+    <p>The <strong>Host Portal</strong> is the management dashboard used exclusively by café owners. Think of it as the "seller side" of the marketplace — the host logs in here to see their bookings, manage pricing, respond to reviews, track revenue, and control availability.</p>
+
+    <div class="highlight">
+      <p><strong>Demo host:</strong> Meera Krishnan — Owner of <em>Loftworks Coffee</em>, Nungambakkam, Chennai. She manages 2 locations (Loftworks Coffee + Loftworks Annex, Adyar) from this single portal.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Dashboard</h3>
+        <p>Live occupancy KPIs, today's schedule, and action items that need the host's attention.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <h3>Bookings</h3>
+        <p>Full ledger of all past, current and upcoming guest sessions with payout breakdowns.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🕐</div>
+        <h3>Availability</h3>
+        <p>Weekly opening hours grid and blocked dates manager for holidays and private events.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Pricing</h3>
+        <p>Session rates, weekend surcharges, add-on services, and promotional coupon codes.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏪</div>
+        <h3>Workspace</h3>
+        <p>Listing details, photo gallery, amenities, WiFi speed, and listing visibility toggle.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⭐</div>
+        <h3>Reviews</h3>
+        <p>Read guest feedback, track rating by category, and post public replies to reviews.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 Purpose -->
+  <div class="section">
+    <div class="section-label">02 — Use Cases</div>
+    <h2>Purpose & Use Cases</h2>
+
+    <p>The portal solves a real operational problem: a café owner running a workspace business has to manage multiple moving parts simultaneously — bookings arriving in real time, guests asking for reschedules, reviews going unanswered, and pricing that doesn't reflect peak demand. Without a dedicated tool, all of this happens through WhatsApp messages, spreadsheets, and manual bank transfers.</p>
+
+    <p><strong>Primary use cases:</strong></p>
+    <ul style="padding-left: 20px; color: var(--ink-2); line-height: 2;">
+      <li>Approve or decline guest cancellation and reschedule requests</li>
+      <li>See today's check-ins and upcoming sessions at a glance</li>
+      <li>Edit session prices (₹149/1h → ₹899/day pass) and run promo codes</li>
+      <li>Block specific dates for private events, maintenance, or holidays</li>
+      <li>Manage amenity listings (WiFi, phone booth, meeting room, standing desks, etc.)</li>
+      <li>Respond to guest reviews within 24 hours to maintain a 96%+ reply rate</li>
+      <li>Track revenue trends, peak hours, and payout schedule</li>
+      <li>Switch between multiple café locations from one account</li>
+    </ul>
+  </div>
+
+  <!-- 03 How to run -->
+  <div class="section break">
+    <div class="section-label">03 — Running the Project</div>
+    <h2>How to Run the Project</h2>
+
+    <div class="highlight amber">
+      <p><strong>Important:</strong> This project cannot be opened by double-clicking the HTML file. It must be served over HTTP because the browser blocks cross-origin module loading on <code>file://</code> URLs. Use one of the methods below.</p>
+    </div>
+
+    <h3>Method 1 — Double-click start.bat (Recommended for Windows)</h3>
+    <ol class="steps">
+      <li>
+        <div class="step-body">
+          <h3>Open the project folder</h3>
+          <p>Navigate to <code>cocafe-host\</code> in Windows Explorer.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-body">
+          <h3>Double-click <code>start.bat</code></h3>
+          <p>A command window opens, starts the server, and automatically opens your browser to <code>http://localhost:3000</code>.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-body">
+          <h3>App loads in the browser</h3>
+          <p><code>index.html</code> redirects to <code>CoCafe Host.html</code> which loads React and all modules. The dashboard appears within 2–3 seconds.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-body">
+          <h3>Stop the server</h3>
+          <p>Press <code>Ctrl + C</code> in the command window to stop.</p>
+        </div>
+      </li>
+    </ol>
+
+    <h3>Method 2 — npm start</h3>
+    <pre><span class="cmt"># In the cocafe-host directory</span>
+<span class="kw">npm</span> start
+
+<span class="cmt"># Opens at http://localhost:3000</span></pre>
+
+    <h3>Method 3 — Manual serve (if Node.js is available)</h3>
+    <pre><span class="kw">npx</span> serve . --listen <span class="num">3000</span></pre>
+
+    <div class="highlight">
+      <p><strong>No installation needed.</strong> There are no <code>npm install</code> or build steps. React, ReactDOM, and Babel are loaded from CDN (unpkg.com) when the page opens. As long as you have Node.js installed (for <code>npx serve</code>), it works immediately.</p>
+    </div>
+  </div>
+
+  <!-- 04 Backend -->
+  <div class="section">
+    <div class="section-label">04 — Technology Stack</div>
+    <h2>Backend & Technology Stack</h2>
+
+    <div class="highlight amber">
+      <p><strong>There is no backend.</strong> This is a frontend-only prototype. All data (bookings, reviews, pricing, analytics) is hardcoded in <code>host-data.js</code> as JavaScript objects that simulate a real database. No API calls, no server, no database.</p>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Technology</th>
+          <th>How it's loaded</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>UI Framework</strong></td>
+          <td>React 18 + ReactDOM</td>
+          <td>CDN (unpkg.com) — no npm install</td>
+        </tr>
+        <tr>
+          <td><strong>JSX Compiler</strong></td>
+          <td>Babel Standalone 7</td>
+          <td>CDN (unpkg.com) — compiles JSX in the browser</td>
+        </tr>
+        <tr>
+          <td><strong>Styling</strong></td>
+          <td>Plain CSS with custom properties</td>
+          <td><code>host.css</code> — linked in the HTML</td>
+        </tr>
+        <tr>
+          <td><strong>Fonts</strong></td>
+          <td>Google Fonts — Hanken Grotesk + JetBrains Mono</td>
+          <td>CDN (fonts.googleapis.com)</td>
+        </tr>
+        <tr>
+          <td><strong>Icons</strong></td>
+          <td>Custom inline SVG paths</td>
+          <td><code>host-icons.jsx</code> — no icon library</td>
+        </tr>
+        <tr>
+          <td><strong>Images</strong></td>
+          <td>Unsplash (photo CDN)</td>
+          <td>Constructed URLs in <code>host-data.js</code></td>
+        </tr>
+        <tr>
+          <td><strong>Static file server</strong></td>
+          <td>npx serve</td>
+          <td>Dev-only — not part of the app</td>
+        </tr>
+        <tr>
+          <td><strong>Data store</strong></td>
+          <td>Hardcoded JS objects (window.HOST)</td>
+          <td><code>host-data.js</code> — all dummy data</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>In a production version</strong>, the <code>window.HOST</code> data would be replaced by API calls to a backend service (e.g., Node.js/Express or Django REST), and authentication would be handled by a real auth provider (e.g., Firebase Auth, Auth0, or a custom JWT system).</p>
+  </div>
+
+  <!-- 05 Login / Logout -->
+  <div class="section break">
+    <div class="section-label">05 — Authentication</div>
+    <h2>Login & Logout</h2>
+
+    <div class="highlight clay">
+      <p><strong>This prototype has no login screen.</strong> When you open the app, you are automatically logged in as <strong>Meera Krishnan</strong> (meera@loftworks.cafe). There is no password, no session token, and no authentication flow in the current build.</p>
+    </div>
+
+    <h3>How the current identity works</h3>
+    <p>The host profile is defined in <code>host-data.js</code>:</p>
+    <pre><span class="kw">const</span> host = {
+  name:   <span class="str">"Meera Krishnan"</span>,
+  email:  <span class="str">"meera@loftworks.cafe"</span>,
+  role:   <span class="str">"Owner"</span>,
+  superhost: <span class="kw">true</span>,
+  <span class="cmt">// ... payout info, joined date, etc.</span>
+};</pre>
+
+    <p>This object is exposed as <code>window.HOST.host</code> and consumed throughout the UI to display the host's name, avatar initials ("MK"), and payout details.</p>
+
+    <h3>Logout button</h3>
+    <p>A logout button is present in the sidebar at the bottom. In the current prototype it shows a toast notification ("Signed out · See you, Meera") but does not actually clear any session — because there is no session. In a real implementation, it would call an auth library's <code>signOut()</code> method and redirect to a login page.</p>
+
+    <h3>What a real login would look like</h3>
+    <ul style="padding-left: 20px; color: var(--ink-2); line-height: 2;">
+      <li>Host visits <code>/login</code> and enters email + password (or uses Google/Apple SSO)</li>
+      <li>Backend validates credentials and returns a JWT token</li>
+      <li>Token is stored in <code>localStorage</code> or <code>httpOnly</code> cookie</li>
+      <li>All API requests include the token in the Authorization header</li>
+      <li>On logout, the token is cleared and the user is redirected to <code>/login</code></li>
+    </ul>
+  </div>
+
+  <!-- 06 How host uses it -->
+  <div class="section">
+    <div class="section-label">06 — Host Workflow</div>
+    <h2>How a Host Uses the Portal</h2>
+
+    <p>A typical day for Meera — the demo host — using this portal:</p>
+
+    <h3>Morning check-in (Dashboard)</h3>
+    <p>Meera opens the portal and sees the <strong>Dashboard</strong>. At the top is a "Needs attention" card showing 3 items: a cancellation request from Rohan Pillai (₹699 refund), an unanswered 3★ review from Fatima S., and a reschedule request from Vikram Shah. She handles each one with a single button click — approve refund, go to reviews, accept reschedule.</p>
+    <p>Below that, 4 KPI cards show today's numbers: 11 bookings, ₹4,685 revenue, 78% occupancy, 4.9 rating. A weekly bar chart lets her switch between revenue / occupancy / bookings views.</p>
+
+    <h3>Managing the day's schedule (Dashboard → Bookings)</h3>
+    <p>The "Today's schedule" section on the Dashboard shows each session as a timeline row. A red "NOW" line marks the current hour. Meera can see who is checked in (Aarav Menon, Sneha Reddy) and what's coming up (Team Northstar at 2pm, Karthik Varma at 3pm, Divya Nair at 6pm). Clicking a booking ID opens the <strong>Booking Drawer</strong> with full guest details, special requests, payout breakdown, and a cancellation option.</p>
+
+    <h3>Blocking a date (Availability)</h3>
+    <p>Meera has a private event on June 18. She goes to <strong>Availability</strong>, clicks "Add blocked date", enters the date and reason ("Private event — full buyout"), and saves. The date now shows as blocked in the calendar and no new bookings can be made for that day.</p>
+
+    <h3>Running a promotion (Pricing)</h3>
+    <p>Evening slots Mon–Thu are only 45% full. Meera goes to <strong>Pricing</strong> and creates a new promo code — "EVENING20" for 20% off sessions starting after 6pm. The promo appears in the list with a usage progress meter. She can also edit session rates using the ±10 steppers: the 1-hour slot is ₹149, 3 hours ₹399, 4 hours ₹499, 6 hours ₹699, day pass ₹899.</p>
+
+    <h3>Responding to reviews (Reviews)</h3>
+    <p>Fatima S. left a 3★ review about WiFi dropping. Meera goes to <strong>Reviews</strong>, finds Fatima's card (highlighted in amber as "Needs response"), clicks "Respond", types a reply acknowledging the issue and mentioning a network upgrade, then clicks "Post reply". Her reply is now public and her reply rate stays at 96%.</p>
+
+    <h3>Updating the listing (Workspace)</h3>
+    <p>Meera added a new day locker service. She goes to <strong>Workspace</strong>, finds the Lockers toggle in the amenity grid, and turns it on. She also re-tests WiFi speed (the banner shows the test is 41 days old) and updates the gallery with a new photo of the standing desks area.</p>
+
+    <h3>Checking revenue (Analytics)</h3>
+    <p>End of month, Meera checks <strong>Revenue & Analytics</strong>. The KPI cards show ₹41,200 so far in June (partial month). She switches the revenue chart to monthly view to see the trend from ₹58,200 in January rising to ₹78,600 in May. The peak hours heatmap shows Fridays 4–6pm are her busiest slot (94%). Her next payout of ₹18,420 arrives Monday, 16 June to her HDFC account.</p>
+
+    <h3>Switching locations</h3>
+    <p>Meera also manages Loftworks Annex in Adyar (currently paused for renovation). She clicks the location name in the top-left of the sidebar to open the Location Switcher, selects Loftworks Annex, and the entire dashboard switches to show that location's data.</p>
+  </div>
+
+  <!-- 07 Files -->
+  <div class="section break">
+    <div class="section-label">07 — File Structure</div>
+    <h2>All 16 Project Files Explained</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30%">File</th>
+          <th style="width:10%">Type</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="filename">CoCafe Host.html</td>
+          <td><span class="file-type type-html">HTML</span></td>
+          <td><strong>App entry point.</strong> Contains the <code>&lt;div id="root"&gt;</code> mount point. Loads React 18, ReactDOM, and Babel Standalone from CDN. Then loads all JS/JSX files in the correct dependency order (data → icons → components → screens → app).</td>
+        </tr>
+        <tr>
+          <td class="filename">index.html</td>
+          <td><span class="file-type type-html">HTML</span></td>
+          <td><strong>Redirect shim.</strong> When <code>npx serve</code> serves <code>localhost:3000</code>, it looks for <code>index.html</code> first. This file immediately redirects to <code>CoCafe Host.html</code> using both meta-refresh and JavaScript, so the app loads correctly.</td>
+        </tr>
+        <tr>
+          <td class="filename">host.css</td>
+          <td><span class="file-type type-css">CSS</span></td>
+          <td><strong>Complete design system.</strong> Defines CSS custom properties (colors, typography, spacing), the shell layout (sidebar + topbar + main scroll area), and all reusable UI components: buttons, cards, KPI tiles, badges, chips, avatars, tables, tabs, drawers, modals, toasts, bar charts, sparklines, heat cells, and skeleton loaders.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-data.js</td>
+          <td><span class="file-type type-js">JS</span></td>
+          <td><strong>All application data.</strong> Wrapped in an IIFE that exports <code>window.HOST</code>. Contains: host profile (Meera Krishnan), 2 locations, today's schedule (5 bookings), full booking ledger (19 entries), pending action items, notifications, weekly performance stats, 30-day revenue sparkline, 6-month monthly revenue, peak hours heatmap, session mix, pricing tiers (₹149–₹899), amenity groups, gallery photos, 6 reviews, rating breakdowns, weekly availability hours, blocked dates, and AI-style insights.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-icons.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Custom SVG icon library.</strong> Exports <code>window.HI</code> (icon components) and <code>window.HIc</code> (icon renderer by name). ~50 icons built as inline SVG paths — no external icon library dependency. Icons include: dash, calendar, clock, tag, chart, store, star, bell, search, help, settings, wallet, wifi, coffee, seat, users, trend, alert, check, x, plus, minus, edit, trash, dots, image, eye, toggle icons, download, upload, filter, refresh, megaphone, reply, message, external, logout, shield, building, block, sun, rupee.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-components.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Shared UI components and app shell.</strong> Defines the navigation config (NAV), reusable atoms (<code>Av</code> avatar, <code>Stars</code>, <code>StatusBadge</code>, <code>Delta</code>, <code>Kpi</code>, <code>Banner</code>, <code>Empty</code>, <code>SkeletonRows</code>), chart components (<code>BarChart</code>, <code>Sparkline</code>), and major shell pieces (<code>ConfirmDialog</code>, <code>Drawer</code>, <code>Sidebar</code>, <code>Topbar</code>, <code>LocationSwitcher</code>, <code>Toasts</code>, <code>CardHead</code>).</td>
+        </tr>
+        <tr>
+          <td class="filename">host-dashboard.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Dashboard screen.</strong> The home screen. Shows: greeting header with host name, "Needs attention" action items (cancellation/review/modify requests), 4 KPI cards (bookings, revenue, occupancy, rating), weekly performance bar chart with metric switcher, today's schedule timeline with NOW marker, and 3 AI-style insight cards linking to relevant screens.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-bookings.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Bookings screen.</strong> Full booking ledger with tabbed view (Upcoming / Past / All), search filter, and sortable table. Opening a row slides out a Booking Drawer with: guest avatar and contact, special requests, session details, payout breakdown (subtotal, CoCafe fee, tax, net payout), booking timeline, and a cancel button that opens the CancelDialog with refund policy logic.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-availability.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Availability screen.</strong> Two-panel layout: left shows an interactive weekly hour grid (7am–9pm × Mon–Sun) where cells are colored open/booked/closed and clickable to toggle. Right panel shows opening hours summary and a blocked dates manager where the host can add/remove date blocks with a reason modal.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-pricing.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Pricing screen.</strong> Session rate editors (each slot has ±10 stepper buttons + direct number input), weekend surcharge chip selector (0% to 20%), add-on service toggles (coffee credits, meeting room, day locker), a live guest preview panel, promo code list with usage progress meters, and a "Create promo" modal.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-workspace.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Workspace / listing screen.</strong> Controls the public listing: WiFi re-test banner, listing details form (name, description, address), photo gallery grid with cover photo and remove buttons, amenity toggle grid grouped by category (Connectivity / Workspace / Comfort), listing visibility toggle, seating capacity stepper, WiFi speed display, and policy settings (cancellation type, no-show fee, instant book).</td>
+        </tr>
+        <tr>
+          <td class="filename">host-analytics.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Revenue & Analytics screen.</strong> 4 revenue KPI cards (monthly revenue, total bookings, average daily revenue, occupancy rate), revenue chart with 3 views (daily sparkline / weekly bar / monthly bar), peak hours heatmap using CSS color-mix() for intensity, session mix horizontal bar chart, occupancy trend chart, and a payout breakdown card showing next payout date and amount.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-reviews.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Reviews screen.</strong> Two-column layout: sticky left rail with aggregate rating (4.9), star breakdown bars, and category ratings (Cleanliness/WiFi/Noise/Coffee/Value). Right column has a filter segmented control (All / Unanswered / Critical), review cards with inline reply composer, and posted response display with green left-border treatment.</td>
+        </tr>
+        <tr>
+          <td class="filename">host-app.jsx</td>
+          <td><span class="file-type type-jsx">JSX</span></td>
+          <td><strong>Root app component.</strong> Owns all top-level state: current route, active location, toast queue, action items, notification list, and open booking ID. Implements the <code>toast()</code> function (with auto-dismiss at 3.6s), navigation handler, and the Help screen. Renders the full shell (Sidebar + Topbar + current screen) and bootstraps the app with <code>ReactDOM.createRoot()</code>.</td>
+        </tr>
+        <tr>
+          <td class="filename">package.json</td>
+          <td><span class="file-type type-cfg">JSON</span></td>
+          <td><strong>npm scripts only.</strong> Defines <code>npm start</code> (starts serve on port 3000) and <code>npm run dev</code>. Has no dependencies — the app uses CDN, not npm packages.</td>
+        </tr>
+        <tr>
+          <td class="filename">start.bat</td>
+          <td><span class="file-type type-cfg">BAT</span></td>
+          <td><strong>Windows launcher.</strong> Double-click to run. Opens the browser to <code>http://localhost:3000</code> and then starts <code>npx serve</code> on port 3000. Press Ctrl+C to stop the server.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="highlight">
+      <p><strong>All 16 files are necessary.</strong> There are no redundant or unused files. Each file has a single, clear responsibility: one for data, one for icons, one for shared components, one screen per route, plus config and launcher files.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>CoCafe Host Portal — Project Documentation</span>
+    <span>Generated 11 June 2026 · Oxygen Lab</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+name = "reserve"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "reserve-db"
+database_id = "2f744ace-2276-40bf-bbb8-1099c8bd05b3"

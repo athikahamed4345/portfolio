@@ -1,0 +1,26 @@
+﻿
+> reserve@1.0.0 dev
+> wrangler dev
+
+
+ Ôøà´©Å wrangler 4.98.0
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+Your Worker has access to the following bindings:
+Binding                      Resource         Mode
+env.DB (reserve-db)          D1 Database      local
+env.ASSETS                   Assets           local
+
+
+node.exe : [31mX [41;31m[[41;97mERROR[41;31m][0m [1mwrite EOF[0m
+At C:\Users\Athik Ahamed\AppData\Local\nodejs\npm.ps1:29 char:3
++   & $NODE_EXE $NPM_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([31mX [41;31m...1mwrite EOF[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+
+[32mIf you think this is a bug then please create an issue at https://github.com/cloudflare/workers-sdk/issues/new/choose[0m
+ÔÄö Starting local server...
+ƒ¬Á  Logs were written to "C:\Users\Athik 
+Ahamed\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-06-08_15-32-51_539.log"

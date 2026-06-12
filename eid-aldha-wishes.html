@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Eid Al-Adha Mubarak 🌙</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  width:100vw;height:100vh;overflow:hidden;
+  background:linear-gradient(to bottom,
+    #060012 0%,#120428 18%,#260848 36%,
+    #401560 52%,#6a3008 70%,#4a2005 86%,#2a1000 100%);
+  font-family:'Georgia',serif;
+}
+
+/* ─── CANVAS (fireworks) ─── */
+#fw{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+/* ─── SKY LAYERS ─── */
+.geo{position:absolute;inset:0;pointer-events:none;opacity:.04;
+  background-image:repeating-linear-gradient(60deg,#FFD700 0,#FFD700 1px,transparent 0,transparent 50%),
+    repeating-linear-gradient(120deg,#FFD700 0,#FFD700 1px,transparent 0,transparent 50%);
+  background-size:44px 76px;}
+
+.aurora{
+  position:absolute;top:8%;left:5%;width:90%;height:35%;
+  background:radial-gradient(ellipse,rgba(80,255,160,.07) 0%,rgba(40,180,220,.05) 35%,transparent 70%);
+  animation:auroraFlow 9s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes auroraFlow{
+  0%,100%{transform:translateX(-8%) scaleX(1);opacity:.5}
+  50%{transform:translateX(8%) scaleX(1.25);opacity:1}}
+
+#stars{position:absolute;inset:0;pointer-events:none;z-index:2}
+@keyframes twinkle{
+  0%,100%{opacity:.12;transform:scale(.6)}
+  50%{opacity:1;transform:scale(1.5)}}
+
+/* Shooting star */
+.sstar{
+  position:absolute;width:3px;height:3px;
+  background:white;border-radius:50%;
+  z-index:3;pointer-events:none}
+.sstar::before{
+  content:'';position:absolute;top:50%;right:3px;
+  width:110px;height:1.5px;
+  background:linear-gradient(to left,rgba(255,255,255,.9),transparent);
+  transform:translateY(-50%)}
+@keyframes shootAcross{
+  0%{transform:translate(0,0) rotate(-35deg);opacity:1}
+  100%{transform:translate(280px,130px) rotate(-35deg);opacity:0}}
+
+/* ─── MOON ─── */
+.moon{position:absolute;top:26px;right:9%;z-index:3}
+@keyframes moonPulse{
+  0%,100%{filter:drop-shadow(0 0 8px rgba(255,215,0,.5))}
+  50%{filter:drop-shadow(0 0 24px rgba(255,215,0,.9))}}
+
+/* ─── LANTERNS ─── */
+.ln-l{position:absolute;top:0;left:7%;z-index:4;transform-origin:top center;animation:sway 4s ease-in-out infinite}
+.ln-r{position:absolute;top:0;right:7%;z-index:4;transform-origin:top center;animation:sway 3.6s ease-in-out infinite reverse;animation-delay:-1.8s}
+@keyframes sway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+
+/* Lantern glow flicker */
+.lfx{animation:flameFx 2s ease-in-out infinite}
+@keyframes flameFx{0%,100%{opacity:.7}40%{opacity:1}70%{opacity:.5}}
+
+/* ─── LANDSCAPE ─── */
+.dune-l{position:absolute;bottom:21%;left:-8%;width:58%;height:140px;
+  background:linear-gradient(160deg,#C48320,#9A5F10);
+  border-radius:50% 50% 0 0/100% 100% 0 0}
+.dune-r{position:absolute;bottom:20%;right:-8%;width:62%;height:115px;
+  background:linear-gradient(200deg,#B87315,#8A5010);
+  border-radius:50% 50% 0 0/100% 100% 0 0}
+.horizon{position:absolute;bottom:20%;width:100%;height:90px;
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,148,38,.5) 0%,transparent 68%);
+  z-index:3}
+.ground{position:absolute;bottom:0;width:100%;height:22%;
+  background:linear-gradient(to bottom,#8B5E10,#3e1f00);z-index:3}
+
+/* ─── WISHES ─── */
+.wishes{
+  position:absolute;
+  top:clamp(3%,5vh,7%);left:50%;transform:translateX(-50%);
+  text-align:center;z-index:15;
+  padding:0 16px;
+  width:min(600px,94vw)}
+
+.title-en{
+  font-size:clamp(1.5em,4.5vw,3.5em);
+  letter-spacing:clamp(1px,0.4vw,4px);
+  background:linear-gradient(90deg,#FFD700 20%,#FFFDE4 50%,#FFD700 80%);
+  background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:shimmerText 3s linear infinite,glow2 4s ease-in-out infinite;
+  filter:drop-shadow(0 0 12px rgba(255,215,0,.6))}
+@keyframes shimmerText{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes glow2{
+  0%,100%{filter:drop-shadow(0 0 8px rgba(255,215,0,.5))}
+  50%{filter:drop-shadow(0 0 22px rgba(255,215,0,.95))}}
+
+.title-ar{
+  font-size:clamp(1.2em,3vw,2.4em);color:#FFE580;
+  text-shadow:2px 2px 10px #000,0 0 20px rgba(255,215,0,.4);
+  margin:5px 0 8px;direction:rtl}
+.divider{color:#FFD700;font-size:1.2em;letter-spacing:8px;margin:4px 0;
+  animation:divPulse 2s ease-in-out infinite}
+@keyframes divPulse{0%,100%{opacity:.6}50%{opacity:1}}
+.wishes-body{
+  font-size:clamp(.8em,1.6vw,1.1em);color:#FFF5DC;line-height:1.9;
+  text-shadow:1px 1px 5px #000;
+  border-top:1px solid rgba(255,215,0,.3);
+  padding-top:10px;margin-top:8px}
+
+/* ─── SCENE + GOAT ─── */
+.scene{
+  position:absolute;
+  bottom:clamp(18%,20%,24%);
+  left:0;right:0;
+  height:clamp(150px,28vh,250px);
+  z-index:20;pointer-events:none}
+
+.goat-wrap{
+  position:absolute;bottom:0;left:50%;
+  animation:goatRun 4s cubic-bezier(.22,.68,0,1.2) .4s both}
+@keyframes goatRun{
+  0%  {transform:translateX(calc(-120vw - 50%)) scale(.1);opacity:.4}
+  6%  {opacity:1}
+  65% {transform:translateX(-50%) scale(1.06)}
+  76% {transform:translateX(-50%) scale(1.06) translateY(-38px)}
+  84% {transform:translateX(-50%) scale(1.06) translateY(-12px)}
+  90% {transform:translateX(-50%) scale(1.06) translateY(-5px)}
+  100%{transform:translateX(-50%) scale(1);opacity:1}}
+
+.goat-wrap svg{
+  width:clamp(170px,38vw,260px);
+  height:auto;display:block}
+
+/* Leg animations */
+.fl1,.fl2,.bl1,.bl2{transform-box:fill-box;transform-origin:center top}
+.tgrp{transform-box:fill-box;transform-origin:right center}
+.fl1{animation:legS .32s ease-in-out infinite}
+.fl2{animation:legS .32s ease-in-out infinite reverse}
+.bl1{animation:legS .32s ease-in-out infinite .16s}
+.bl2{animation:legS .32s ease-in-out infinite reverse .16s}
+.tgrp{animation:tailW .7s ease-in-out infinite}
+@keyframes legS{0%{transform:rotate(-30deg)}50%{transform:rotate(30deg)}100%{transform:rotate(-30deg)}}
+@keyframes tailW{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
+
+/* Head bob while running */
+.head-group{transform-box:fill-box;transform-origin:bottom left;animation:headB .32s ease-in-out infinite}
+@keyframes headB{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+
+/* ─── DUST TRAIL ─── */
+.dust{position:absolute;border-radius:50%;pointer-events:none;z-index:19;
+  background:radial-gradient(circle,rgba(185,145,65,.6),transparent 70%);
+  animation:dustUp .7s ease-out forwards}
+@keyframes dustUp{
+  0%  {transform:scale(0.3) translateY(0);opacity:.7}
+  60% {transform:scale(1.5) translateY(-20px);opacity:.4}
+  100%{transform:scale(2.5) translateY(-50px);opacity:0}}
+
+/* ─── FLOWER BURST (on arrival) ─── */
+.fburst{
+  position:absolute;bottom:clamp(18%,21%,25%);left:50%;
+  pointer-events:none;z-index:25;transform:translateX(-50%)}
+.fpetal{
+  position:absolute;transform-origin:50% 100%;
+  animation:flowerExp .9s cubic-bezier(.22,.68,0,1.2) forwards}
+@keyframes flowerExp{
+  0%  {transform:rotate(var(--ang)) translateY(0) scale(0);opacity:1}
+  70% {opacity:1}
+  100%{transform:rotate(var(--ang)) translateY(-90px) scale(1.2);opacity:0}}
+
+/* ─── SKY FLASH ─── */
+.sky-flash{
+  position:fixed;inset:0;pointer-events:none;z-index:55;
+  background:radial-gradient(ellipse at 50% 60%,rgba(255,210,80,.25) 0%,transparent 60%);
+  animation:skyFlash 2.5s ease-out forwards}
+@keyframes skyFlash{
+  0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+
+/* ─── PETALS ─── */
+.petal{position:absolute;pointer-events:none;z-index:6;animation:petalFall linear both}
+@keyframes petalFall{
+  0%  {transform:translateY(-30px) rotate(0deg) translateX(0);opacity:1}
+  100%{transform:translateY(105vh) rotate(600deg) translateX(80px);opacity:0}}
+
+/* ─── SHARE BUTTON ─── */
+.share-btn{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,#FFD700,#FF8C00);
+  color:#1a0533;border:none;
+  padding:clamp(10px,1.5vh,14px) clamp(20px,5vw,36px);
+  font-size:clamp(.9em,.9em,1.05em);font-weight:bold;border-radius:50px;
+  cursor:pointer;box-shadow:0 5px 24px rgba(255,165,0,.65);
+  z-index:50;letter-spacing:1px;font-family:'Georgia',serif;
+  transition:transform .3s,box-shadow .3s}
+.share-btn:hover{transform:translateX(-50%) translateY(-3px);box-shadow:0 8px 30px rgba(255,165,0,.9)}
+
+/* ─── CREDIT ─── */
+.credit{
+  position:fixed;bottom:12px;right:16px;z-index:100;
+  color:rgba(255,215,0,.85);font-size:clamp(.7em,.8em,.85em);
+  letter-spacing:1.2px;text-shadow:1px 1px 4px rgba(0,0,0,.9);
+  font-family:'Georgia',serif;pointer-events:none}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;top:16px;left:50%;
+  transform:translateX(-50%) translateY(-110px);
+  background:rgba(20,5,45,.96);color:#FFD700;
+  border:1.5px solid #FFD700;padding:11px 24px;
+  border-radius:12px;font-size:.95em;z-index:100;
+  transition:transform .35s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ─── MOBILE TWEAKS ─── */
+@media(max-width:480px){
+  .ln-l{left:2%}.ln-r{right:2%}
+  .wishes-body{font-size:.78em;line-height:1.75}
+  .title-ar{font-size:clamp(1.1em,4.5vw,1.8em)}
+}
+@media(max-height:600px){
+  .wishes-body{display:none}
+  .divider{display:none}
+  .wishes{top:2%}
+  .scene{height:clamp(110px,22vh,160px)}}
+</style>
+</head>
+<body>
+
+<!-- Fireworks canvas -->
+<canvas id="fw"></canvas>
+
+<!-- Background -->
+<div class="geo"></div>
+<div class="aurora"></div>
+<div id="stars"></div>
+
+<!-- Crescent Moon -->
+<svg class="moon" width="105" height="105" viewBox="0 0 105 105" style="animation:moonPulse 4s ease-in-out infinite">
+  <defs>
+    <radialGradient id="mg2" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FFFDE4"/>
+      <stop offset="100%" stop-color="#FFD600"/>
+    </radialGradient>
+    <filter id="mg2f"><feGaussianBlur stdDeviation="5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="45" cy="55" r="34" fill="url(#mg2)" filter="url(#mg2f)" opacity=".94"/>
+  <circle cx="61" cy="43" r="29" fill="#120428"/>
+  <polygon points="88,10 91,19 100,19 93,25 96,34 88,28 80,34 83,25 76,19 85,19" fill="#FFD700" opacity=".92"/>
+</svg>
+
+<!-- Wishes -->
+<div class="wishes">
+  <div class="title-en">🌙 Eid Al-Adha Mubarak 🌙</div>
+  <div class="title-ar">عيد الأضحى مبارك</div>
+  <div class="divider">✦ ✦ ✦</div>
+  <div class="wishes-body">
+    May Allah accept your sacrifices &amp; prayers. 🕌<br>
+    May this blessed Eid fill your home with<br>
+    joy, peace, love &amp; endless happiness. 🌸✨
+  </div>
+</div>
+
+<!-- Lanterns -->
+<div class="ln-l">
+  <svg width="38" height="92" viewBox="0 0 38 92">
+    <line x1="19" y1="0" x2="19" y2="13" stroke="#8B6914" stroke-width="2.5"/>
+    <rect x="9" y="13" width="20" height="6" fill="#7A5A10" rx="3"/>
+    <path d="M7,19 Q4,35 4,52 Q4,67 7,72 L19,76 L31,72 Q34,67 34,52 Q34,35 31,19Z" fill="#C0290A" opacity=".9"/>
+    <ellipse cx="19" cy="48" rx="11" ry="16" class="lfx" fill="rgba(255,175,45,.3)"/>
+    <circle cx="19" cy="48" r="5" class="lfx" fill="#FFD700" opacity=".8"/>
+    <line x1="11" y1="29" x2="27" y2="63" stroke="rgba(255,220,100,.2)" stroke-width="1"/>
+    <line x1="27" y1="29" x2="11" y2="63" stroke="rgba(255,220,100,.2)" stroke-width="1"/>
+    <rect x="9" y="72" width="20" height="5" fill="#7A5A10" rx="2"/>
+    <line x1="19" y1="77" x2="19" y2="92" stroke="#8B6914" stroke-width="2.5"/>
+  </svg>
+</div>
+<div class="ln-r">
+  <svg width="38" height="92" viewBox="0 0 38 92">
+    <line x1="19" y1="0" x2="19" y2="13" stroke="#8B6914" stroke-width="2.5"/>
+    <rect x="9" y="13" width="20" height="6" fill="#7A5A10" rx="3"/>
+    <path d="M7,19 Q4,35 4,52 Q4,67 7,72 L19,76 L31,72 Q34,67 34,52 Q34,35 31,19Z" fill="#1A5E8A" opacity=".9"/>
+    <ellipse cx="19" cy="48" rx="11" ry="16" class="lfx" fill="rgba(80,180,255,.28)"/>
+    <circle cx="19" cy="48" r="5" class="lfx" fill="#7DF9FF" opacity=".75"/>
+    <rect x="9" y="72" width="20" height="5" fill="#7A5A10" rx="2"/>
+    <line x1="19" y1="77" x2="19" y2="92" stroke="#8B6914" stroke-width="2.5"/>
+  </svg>
+</div>
+
+<!-- Landscape -->
+<div class="dune-l"></div><div class="dune-r"></div>
+<div class="horizon"></div><div class="ground"></div>
+
+<!-- ════════════ GOAT SCENE ════════════ -->
+<div class="scene">
+ <div class="goat-wrap" id="goatWrap">
+
+  <!--
+    REALISTIC BROWN GOAT — based on reference photo
+    Brown/chestnut body, white facial blaze, curved horns,
+    large sideways ears, amber rectangular-pupil eye,
+    gray muzzle, cloven hooves
+  -->
+  <svg viewBox="0 0 265 222" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <!-- Body: rich chestnut brown -->
+    <radialGradient id="bg1" cx="40%" cy="35%" r="60%">
+      <stop offset="0%"   stop-color="#A06535"/>
+      <stop offset="55%"  stop-color="#7B4B28"/>
+      <stop offset="100%" stop-color="#4E2D12"/>
+    </radialGradient>
+    <!-- Head: same brown family -->
+    <radialGradient id="hg1" cx="38%" cy="38%" r="58%">
+      <stop offset="0%"   stop-color="#9A5F30"/>
+      <stop offset="100%" stop-color="#6B3C1C"/>
+    </radialGradient>
+    <!-- Neck -->
+    <linearGradient id="ng1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#8A5228"/>
+      <stop offset="100%" stop-color="#6B3C1C"/>
+    </linearGradient>
+   </defs>
+
+   <!-- ── Ground shadow ── -->
+   <ellipse cx="120" cy="218" rx="78" ry="9" fill="rgba(0,0,0,.25)"/>
+
+   <!-- ── TAIL ── -->
+   <g class="tgrp">
+     <path d="M 62,105 C 55,96 50,86 52,77 C 54,69 61,66 64,73 C 67,78 65,93 62,105Z"
+           fill="#8A5228" stroke="#5E3015" stroke-width="1"/>
+     <path d="M 52,77 C 47,70 46,63 51,60 C 55,58 59,64 57,73Z"
+           fill="#7B4B28"/>
+   </g>
+
+   <!-- ── BACK LEGS (behind body) ── -->
+   <!-- back leg far -->
+   <g class="bl2">
+     <path d="M 79,140 C 75,154 73,165 72,174"
+           fill="none" stroke="#6B3C1C" stroke-width="14" stroke-linecap="round"/>
+     <ellipse cx="72" cy="174" rx="8" ry="6" fill="#5E3015" transform="rotate(-15,72,174)"/>
+     <path d="M 72,174 C 71,183 72,191 73,198"
+           fill="none" stroke="#5E3015" stroke-width="9" stroke-linecap="round"/>
+     <path d="M 70,198 C 67,202 66,206 67,208 C 68,210 75,210 79,209
+              C 81,208 82,205 81,201 C 79,198 72,198 70,198Z" fill="#1E0E08"/>
+     <line x1="74" y1="198" x2="74" y2="209" stroke="#140A04" stroke-width="1.2"/>
+   </g>
+   <!-- back leg near -->
+   <g class="bl1">
+     <path d="M 92,138 C 88,153 86,164 85,173"
+           fill="none" stroke="#7B4B28" stroke-width="15" stroke-linecap="round"/>
+     <ellipse cx="85" cy="173" rx="9" ry="6.5" fill="#6B3C1C" transform="rotate(-15,85,173)"/>
+     <path d="M 85,173 C 84,182 85,191 86,198"
+           fill="none" stroke="#7B4B28" stroke-width="10" stroke-linecap="round"/>
+     <path d="M 83,198 C 80,202 79,206 80,208 C 81,210 88,210 92,209
+              C 94,208 95,205 94,201 C 92,198 85,198 83,198Z" fill="#1E0E08"/>
+     <line x1="87" y1="198" x2="87" y2="209" stroke="#140A04" stroke-width="1.2"/>
+   </g>
+
+   <!-- ── BODY (rich chestnut brown) ── -->
+   <path d="
+     M 157,112 C 161,96 158,83 144,81
+     C 127,77 103,77 86,82 C 69,87 59,98 59,114
+     C 59,128 67,141 83,147 C 100,154 127,154 148,148
+     C 163,143 166,130 163,119 C 162,115 158,112 157,112Z"
+     fill="url(#bg1)" stroke="#4E2D12" stroke-width="1.5"/>
+
+   <!-- back highlight (fur ridge along spine) -->
+   <path d="M 88,82 C 110,77 135,80 150,88 C 132,81 106,79 88,82"
+         fill="#B07840" opacity=".5"/>
+   <!-- belly shading -->
+   <path d="M 67,143 C 90,155 122,155 145,149" fill="none" stroke="#5E3015" stroke-width="2.5" opacity=".45"/>
+   <!-- flank muscle lines -->
+   <path d="M 100,83 C 96,100 94,120 97,137" fill="none" stroke="#5E3015" stroke-width="1.8" opacity=".3"/>
+   <path d="M 120,81 C 117,98 115,118 118,135" fill="none" stroke="#5E3015" stroke-width="1.8" opacity=".3"/>
+   <!-- belly fur -->
+   <path d="M 80,146 C 100,156 125,155 148,149" fill="#8A5C30" opacity=".4"/>
+
+   <!-- ── NECK ── -->
+   <path d="
+     M 153,110 C 159,97 165,84 172,73
+     C 175,67 179,61 183,58 C 186,56 188,59 187,64
+     C 186,72 180,83 173,93 C 167,101 160,109 153,116Z"
+     fill="url(#ng1)" stroke="#4E2D12" stroke-width="1.3"/>
+   <!-- neck highlight -->
+   <path d="M 172,73 C 176,67 180,62 183,59 C 180,64 175,72 171,82"
+         fill="#9A6035" opacity=".5"/>
+
+   <!-- ── HEAD GROUP ── -->
+   <g class="head-group">
+
+     <!-- skull -->
+     <path d="
+       M 181,57 C 183,47 191,42 200,42
+       C 209,42 215,49 214,59 C 213,68 207,73 199,73
+       C 191,73 181,67 181,57Z"
+       fill="url(#hg1)" stroke="#4E2D12" stroke-width="1.3"/>
+     <!-- forehead highlight -->
+     <path d="M 183,53 C 188,46 196,43 202,47 C 195,45 185,49 183,53"
+           fill="#A06535" opacity=".5"/>
+
+     <!-- MUZZLE — elongated (most goat-like feature) -->
+     <path d="
+       M 198,67 C 203,65 212,64 219,68
+       C 227,72 231,81 229,89 C 227,96 220,100 212,99
+       C 204,98 198,92 197,84 C 196,76 196,70 198,67Z"
+       fill="#7B4B28" stroke="#4E2D12" stroke-width="1.2"/>
+
+     <!-- WHITE FACE BLAZE (key feature from photo — white stripe down face center) -->
+     <path d="
+       M 198,44 C 199,51 200,59 200,66
+       C 200,74 200,82 201,89
+       C 202,93 204,97 207,98
+       C 211,98 213,96 213,90
+       C 213,83 211,75 210,67
+       C 209,60 206,52 202,44Z"
+       fill="#E8E2D4" opacity=".92"/>
+     <!-- blaze highlight -->
+     <path d="M 200,46 C 201,53 202,62 202,68 C 202,58 201,50 200,46"
+           fill="white" opacity=".4"/>
+
+     <!-- muzzle gray area (tip of nose) -->
+     <ellipse cx="222" cy="82" rx="10" ry="8" fill="#C4BEB0" transform="rotate(8,222,82)"/>
+     <!-- muzzle highlight -->
+     <ellipse cx="219" cy="79" rx="6" ry="4" fill="#D8D4C8" opacity=".6" transform="rotate(8,219,79)"/>
+
+     <!-- Nostrils (realistic, dark oval) -->
+     <ellipse cx="226" cy="84" rx="4" ry="3.2" fill="#7A5040" transform="rotate(14,226,84)"/>
+     <ellipse cx="220" cy="89" rx="3.5" ry="2.8" fill="#7A5040" transform="rotate(5,220,89)"/>
+     <!-- nostril highlight -->
+     <ellipse cx="224" cy="82" rx="1.5" ry="1" fill="rgba(255,255,255,.45)" transform="rotate(14,224,82)"/>
+
+     <!-- Mouth line -->
+     <path d="M 214,97 C 219,101 226,98 229,93"
+           fill="none" stroke="#7A5040" stroke-width="1.8" stroke-linecap="round"/>
+
+     <!-- BEARD (characteristic wispy strands) -->
+     <path d="M 215,100 C 218,110 216,122 212,130 C 210,135 208,137 210,140"
+           fill="none" stroke="#C4945C" stroke-width="5" stroke-linecap="round"/>
+     <path d="M 219,100 C 222,111 222,124 217,132"
+           fill="none" stroke="#A06535" stroke-width="3" stroke-linecap="round"/>
+     <path d="M 212,100 C 210,112 208,124 210,132"
+           fill="none" stroke="#B87840" stroke-width="2" stroke-linecap="round"/>
+
+     <!-- EAR (large sideways ear from photo — key identifier) -->
+     <path d="
+       M 184,57 C 179,53 172,49 167,46
+       C 161,43 159,48 161,55 C 162,62 168,69 175,72
+       C 181,74 186,70 185,63 C 185,60 184,58 184,57Z"
+       fill="#7B4B28" stroke="#4E2D12" stroke-width="1.3"/>
+     <!-- ear inner (pink) -->
+     <path d="
+       M 182,58 C 177,55 171,52 167,50
+       C 164,48 163,52 164,57 C 165,63 170,68 176,70
+       C 181,71 184,68 183,63Z"
+       fill="#E0A898" opacity=".7"/>
+     <!-- ear ridge -->
+     <path d="M 183,59 C 178,56 173,53 169,51"
+           fill="none" stroke="#9A6040" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+
+     <!-- EYE — amber with rectangular horizontal pupil (uniquely goat!) -->
+     <!-- sclera: yellowish like real goats -->
+     <ellipse cx="200" cy="60" rx="8" ry="6.5" fill="#D4C878"/>
+     <!-- iris: warm amber/brown from photo -->
+     <ellipse cx="200" cy="60" rx="6.5" ry="5.5" fill="#C49028"/>
+     <!-- rectangular horizontal pupil (VERY distinctive for goats) -->
+     <rect x="197" y="57.5" width="7" height="5" rx="2" fill="#180E06" transform="rotate(-4,200,60)"/>
+     <!-- eye shine / catchlight -->
+     <circle cx="197.5" cy="57.5" r="1.8" fill="white" opacity=".95"/>
+     <circle cx="202.5" cy="61" r=".8" fill="white" opacity=".5"/>
+     <!-- eyelid line -->
+     <path d="M 193,57 C 197,55 203,55 207,57" fill="none" stroke="#7A5030" stroke-width="1" opacity=".6"/>
+
+     <!-- HORNS (curved, swept back — matches photo exactly) -->
+     <!-- far horn (slightly behind) -->
+     <path d="M 187,46 C 189,37 192,29 197,23 C 201,18 207,19 207,26
+              C 207,32 203,38 198,43 C 195,45 191,47 187,48"
+           fill="none" stroke="#C4A860" stroke-width="5" stroke-linecap="round"/>
+     <!-- near horn (front) -->
+     <path d="M 194,45 C 196,36 200,28 206,22 C 211,17 217,18 218,25
+              C 219,31 215,38 210,43 C 206,46 202,47 197,47"
+           fill="none" stroke="#D4B870" stroke-width="6" stroke-linecap="round"/>
+     <!-- horn shadow/depth -->
+     <path d="M 194,45 C 196,36 200,28 206,22 C 211,17 217,18 218,25
+              C 219,31 215,38 210,43 C 206,46 202,47 197,47"
+           fill="none" stroke="#A89050" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+     <!-- horn rings/ridges -->
+     <path d="M 198,44 C 202,40 207,35 209,29" fill="none" stroke="#B89848" stroke-width="1.5" opacity=".55"/>
+     <path d="M 195,44 C 198,40 202,34 203,28" fill="none" stroke="#A08840" stroke-width="1.5" opacity=".4"/>
+
+   </g><!-- end head-group -->
+
+   <!-- ── FRONT LEGS (in front of body) ── -->
+   <!-- front leg far -->
+   <g class="fl2">
+     <path d="M 132,141 C 130,155 129,166 130,174"
+           fill="none" stroke="#6B3C1C" stroke-width="13" stroke-linecap="round"/>
+     <ellipse cx="130" cy="174" rx="7" ry="5.5" fill="#5E3015"/>
+     <path d="M 130,174 C 130,183 131,192 132,199"
+           fill="none" stroke="#6B3C1C" stroke-width="9" stroke-linecap="round"/>
+     <path d="M 129,199 C 126,202 125,206 126,209 C 127,210 133,210 137,209
+              C 139,208 140,205 139,202 C 137,199 131,199 129,199Z" fill="#1E0E08"/>
+     <line x1="133" y1="199" x2="133" y2="210" stroke="#140A04" stroke-width="1.2"/>
+   </g>
+   <!-- front leg near -->
+   <g class="fl1">
+     <path d="M 144,139 C 142,153 141,165 142,174"
+           fill="none" stroke="#7B4B28" stroke-width="15" stroke-linecap="round"/>
+     <ellipse cx="142" cy="174" rx="8.5" ry="6.5" fill="#6B3C1C"/>
+     <path d="M 142,174 C 142,183 143,192 144,199"
+           fill="none" stroke="#7B4B28" stroke-width="10" stroke-linecap="round"/>
+     <path d="M 141,199 C 138,202 137,206 138,209 C 139,210 145,210 149,209
+              C 151,208 152,205 151,202 C 149,199 143,199 141,199Z" fill="#1E0E08"/>
+     <line x1="145" y1="199" x2="145" y2="210" stroke="#140A04" stroke-width="1.2"/>
+   </g>
+
+   <!-- ── FESTIVE GARLAND ── -->
+   <path d="M 88,98 C 102,92 119,93 135,97 C 144,99 151,96 156,98"
+         fill="none" stroke="#228B22" stroke-width="2.3" opacity=".88"/>
+   <!-- flowers -->
+   <circle cx="92"  cy="97" r="7.5" fill="#FF4040"/><circle cx="92"  cy="97" r="4"   fill="#FFD700"/>
+   <circle cx="108" cy="93" r="6.5" fill="#FF8030"/><circle cx="108" cy="93" r="3.5" fill="#FFE050"/>
+   <circle cx="124" cy="93" r="7"   fill="#FF3890"/><circle cx="124" cy="93" r="3.8" fill="#FFD8F0"/>
+   <circle cx="140" cy="97" r="6"   fill="#30FF80"/><circle cx="140" cy="97" r="3.2" fill="#C0FFE0"/>
+   <circle cx="86"  cy="100" r="3.5" fill="#FF6060" opacity=".75"/>
+   <circle cx="154" cy="99" r="3.5" fill="#60FFA0" opacity=".75"/>
+
+   <!-- ── BELL ── -->
+   <line x1="166" y1="80" x2="166" y2="88" stroke="#C8A800" stroke-width="2"/>
+   <path d="M 162,88 C 161,88 160,90 160,93 C 160,97 162,100 166,100
+            C 170,100 172,97 172,93 C 172,90 171,88 170,88Z"
+         fill="#FFD700" stroke="#C8A800" stroke-width="1.3"/>
+   <line x1="166" y1="100" x2="166" y2="104" stroke="#C8A800" stroke-width="1.8"/>
+   <circle cx="166" cy="105" r="3" fill="#C8A800"/>
+
+  </svg><!-- end goat SVG -->
+ </div>
+</div>
+
+<!-- Flower burst container -->
+<div class="fburst" id="fburst" style="display:none"></div>
+
+<!-- Petals -->
+<div id="petals"></div>
+
+<!-- Share -->
+<button class="share-btn" onclick="shareWishes()">🎊 Share Eid Wishes</button>
+
+<!-- Credit -->
+<div class="credit">✨ done by Athik Ahamed</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✅ Wishes copied!</div>
+
+<script>
+/* ════════════════════════════════════════════
+   STARS
+════════════════════════════════════════════ */
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<160;i++){
+    const s=document.createElement('div');
+    const sz=Math.random()*3+.5;
+    s.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;border-radius:50%;
+      background:white;top:${Math.random()*72}%;left:${Math.random()*100}%;
+      animation:twinkle ${1.2+Math.random()*4}s ease-in-out infinite;
+      animation-delay:${Math.random()*5}s;`;
+    c.appendChild(s);
+  }
+})();
+
+/* ════════════════════════════════════════════
+   SHOOTING STARS
+════════════════════════════════════════════ */
+function spawnShootingStar(){
+  const s=document.createElement('div');
+  s.className='sstar';
+  s.style.cssText=`
+    top:${Math.random()*42}%;
+    left:${Math.random()*55}%;
+    animation:shootAcross ${.55+Math.random()*.5}s ease-in forwards;
+    animation-delay:0s;`;
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),1200);
+}
+setInterval(()=>{ if(Math.random()<.45) spawnShootingStar(); },2800);
+
+/* ════════════════════════════════════════════
+   DUST TRAIL while goat runs
+════════════════════════════════════════════ */
+let dustInterval=null;
+function spawnDust(){
+  const d=document.createElement('div');
+  d.className='dust';
+  const sceneBottom=parseInt(getComputedStyle(document.querySelector('.scene')).bottom)||0;
+  d.style.cssText=`
+    width:${20+Math.random()*30}px;height:${20+Math.random()*30}px;
+    position:absolute;z-index:19;pointer-events:none;
+    bottom:${sceneBottom*0.95}px;
+    left:${30+Math.random()*40}%;
+    animation:dustUp ${.6+Math.random()*.4}s ease-out forwards;`;
+  d.style.bottom=''; // use percent via scene
+  // Attach to body with bottom offset
+  const scene=document.querySelector('.scene');
+  const sRect=scene.getBoundingClientRect();
+  const div=document.createElement('div');
+  div.className='dust';
+  div.style.cssText=`
+    position:fixed;
+    width:${18+Math.random()*28}px;height:${18+Math.random()*28}px;
+    left:${25+Math.random()*50}%;
+    bottom:${Math.floor(window.innerHeight*(0.20))+Math.random()*10}px;
+    pointer-events:none;z-index:19;
+    animation:dustUp ${.6+Math.random()*.5}s ease-out forwards;`;
+  document.body.appendChild(div);
+  setTimeout(()=>div.remove(),1200);
+}
+// Start dust when goat animation begins
+setTimeout(()=>{ dustInterval=setInterval(spawnDust,160); }, 500);
+// Stop dust when goat arrives
+setTimeout(()=>{ if(dustInterval) clearInterval(dustInterval); }, 4500);
+
+/* ════════════════════════════════════════════
+   STOP LEGS ON ARRIVAL
+════════════════════════════════════════════ */
+setTimeout(()=>{
+  ['fl1','fl2','bl1','bl2','head-group'].forEach(cls=>{
+    document.querySelectorAll('.'+cls).forEach(el=>{
+      el.style.animation='none';
+      el.style.transform='rotate(0deg)';
+    });
+  });
+},4550);
+
+/* ════════════════════════════════════════════
+   SKY FLASH ON ARRIVAL
+════════════════════════════════════════════ */
+setTimeout(()=>{
+  const f=document.createElement('div');
+  f.className='sky-flash';
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),3000);
+},4450);
+
+/* ════════════════════════════════════════════
+   FLOWER BURST ON ARRIVAL (replaces bubble)
+════════════════════════════════════════════ */
+setTimeout(()=>{
+  const fb=document.getElementById('fburst');
+  fb.style.display='block';
+  const emojis=['🌸','🌺','🌼','🌟','✨','💛','🌹','⭐','🎊','🌻'];
+  const count=18;
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');
+    p.className='fpetal';
+    const ang=(360/count)*i;
+    p.style.cssText=`
+      --ang:${ang}deg;
+      position:absolute;
+      font-size:${1.2+Math.random()*.8}em;
+      animation-delay:${Math.random()*.3}s;
+      animation-duration:${.8+Math.random()*.4}s;`;
+    p.textContent=emojis[i%emojis.length];
+    fb.appendChild(p);
+  }
+  setTimeout(()=>{ fb.innerHTML=''; fb.style.display='none'; },2000);
+},4450);
+
+/* ════════════════════════════════════════════
+   CANVAS FIREWORKS
+════════════════════════════════════════════ */
+const fwCanvas=document.getElementById('fw');
+const fwCtx=fwCanvas.getContext('2d');
+let fwParticles=[];
+let fwRockets=[];
+let fwActive=false;
+let fwRaf=null;
+
+function fwResize(){
+  fwCanvas.width=window.innerWidth;
+  fwCanvas.height=window.innerHeight;
+}
+window.addEventListener('resize',fwResize);
+fwResize();
+
+function fwLaunch(x,startY,endY){
+  fwRockets.push({x,y:startY,targetY:endY,exploded:false,trail:[]});
+}
+
+function fwExplode(x,y){
+  const cols=['#FFD700','#FF6060','#00FF88','#FF60AA','#60C8FF','#FF9000','#FFFFFF','#AAFFAA','#FFB8D0'];
+  // Circle burst
+  for(let i=0;i<80;i++){
+    const ang=(Math.PI*2/80)*i+Math.random()*.2;
+    const spd=2.5+Math.random()*5.5;
+    fwParticles.push({
+      x,y,
+      vx:Math.cos(ang)*spd,
+      vy:Math.sin(ang)*spd-1.5,
+      life:1,
+      decay:.013+Math.random()*.013,
+      color:cols[Math.floor(Math.random()*cols.length)],
+      size:2.5+Math.random()*2.5,
+      grav:.09
+    });
+  }
+  // Sparkle trails
+  for(let i=0;i<30;i++){
+    const ang=Math.random()*Math.PI*2;
+    const spd=1+Math.random()*4;
+    fwParticles.push({
+      x,y,
+      vx:Math.cos(ang)*spd,
+      vy:Math.sin(ang)*spd-3,
+      life:1,
+      decay:.008+Math.random()*.01,
+      color:'#FFD700',
+      size:1.5+Math.random()*2,
+      grav:.07
+    });
+  }
+}
+
+function fwUpdate(){
+  fwRockets=fwRockets.filter(r=>{
+    if(!r.exploded){
+      r.trail.push({x:r.x,y:r.y});
+      if(r.trail.length>12) r.trail.shift();
+      r.y-=10;
+      if(r.y<=r.targetY){ r.exploded=true; fwExplode(r.x,r.y); }
+      return true;
+    }
+    return false;
+  });
+  fwParticles=fwParticles.filter(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    p.vy+=p.grav;
+    p.vx*=.985;
+    p.life-=p.decay;
+    return p.life>0;
+  });
+}
+
+function fwDraw(){
+  fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+  // Rockets
+  fwRockets.forEach(r=>{
+    if(!r.exploded){
+      r.trail.forEach((t,i)=>{
+        const a=(i/r.trail.length)*.7;
+        fwCtx.beginPath();
+        fwCtx.arc(t.x,t.y,2*(i/r.trail.length),0,Math.PI*2);
+        fwCtx.fillStyle=`rgba(255,220,80,${a})`;
+        fwCtx.fill();
+      });
+      fwCtx.beginPath();
+      fwCtx.arc(r.x,r.y,3,0,Math.PI*2);
+      fwCtx.fillStyle='#FFE070';
+      fwCtx.fill();
+    }
+  });
+  // Particles
+  fwParticles.forEach(p=>{
+    fwCtx.save();
+    fwCtx.globalAlpha=Math.max(0,p.life);
+    fwCtx.fillStyle=p.color;
+    // Glow
+    fwCtx.shadowBlur=6;
+    fwCtx.shadowColor=p.color;
+    fwCtx.beginPath();
+    fwCtx.arc(p.x,p.y,p.size*Math.max(.3,p.life),0,Math.PI*2);
+    fwCtx.fill();
+    fwCtx.restore();
+  });
+}
+
+function fwLoop(){
+  fwUpdate(); fwDraw();
+  if(fwRockets.length>0||fwParticles.length>0){
+    fwRaf=requestAnimationFrame(fwLoop);
+  } else {
+    fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+    fwActive=false;
+  }
+}
+
+function launchFireworks(){
+  if(fwActive) return;
+  fwActive=true;
+  fwParticles=[];fwRockets=[];
+  const W=window.innerWidth, H=window.innerHeight;
+  const startY=H*0.82;
+  const positions=[.25,.38,.5,.62,.75,.44,.56];
+  positions.forEach((px,i)=>{
+    setTimeout(()=>{
+      fwLaunch(px*W, startY, H*(0.12+Math.random()*.2));
+    },i*220);
+  });
+  if(!fwActive) fwActive=true;
+  fwLoop();
+}
+
+// Launch fireworks when goat arrives
+setTimeout(launchFireworks, 4450);
+
+/* ════════════════════════════════════════════
+   PETALS (after arrival)
+════════════════════════════════════════════ */
+const PETALS=['🌸','🌺','🌼','🌹','🏵️','⭐','🌟'];
+function spawnPetal(){
+  const p=document.createElement('div');
+  p.className='petal';
+  p.textContent=PETALS[Math.floor(Math.random()*PETALS.length)];
+  const dur=5+Math.random()*6;
+  p.style.cssText=`left:${Math.random()*100}%;top:-30px;
+    font-size:${.75+Math.random()*.85}em;
+    animation-duration:${dur}s;animation-delay:${Math.random()*1.2}s;
+    opacity:${.55+Math.random()*.45};`;
+  document.getElementById('petals').appendChild(p);
+  setTimeout(()=>p.remove(),(dur+2)*1000);
+}
+setTimeout(()=>{ setInterval(spawnPetal,500); },5200);
+
+/* ════════════════════════════════════════════
+   SHARE
+════════════════════════════════════════════ */
+function shareWishes(){
+  const txt=`🌙 Eid Al-Adha Mubarak! عيد الأضحى مبارك 🌙
+
+May Allah accept your sacrifices & prayers. 🕌
+May this blessed Eid fill your home with joy,
+peace, love & endless happiness. 🌸✨
+
+🐐 A goat ran to deliver this Eid wish for you! 🎉`;
+  if(navigator.share){
+    navigator.share({title:'Eid Al-Adha Mubarak 🌙',text:txt,url:location.href}).catch(()=>fallback(txt));
+  } else { fallback(txt); }
+}
+function fallback(txt){
+  const full=txt+'\n\n'+location.href;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(full).then(()=>toast('✅ Copied! Share with friends 🎊')).catch(()=>legacyCopy(full));
+  } else legacyCopy(full);
+}
+function legacyCopy(t){
+  const ta=document.createElement('textarea');
+  ta.value=t;ta.style='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();
+  document.execCommand('copy');document.body.removeChild(ta);
+  toast('✅ Copied! Share with friends 🎊');
+}
+function toast(m){
+  const el=document.getElementById('toast');
+  el.textContent=m;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3200);
+}
+</script>
+</body>
+</html>

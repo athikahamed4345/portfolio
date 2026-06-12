@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reserve — Book a Café Work Desk</title>
+  <meta name="description" content="Find and book café work desks by area — flexible hourly workspace booking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="container hdr-inner">
+      <div class="logo" id="logoHome" style="cursor:pointer">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="currentColor" opacity=".15"/>
+          <path d="M7 10h14M7 14h10M7 18h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="21" cy="18" r="3" fill="currentColor"/>
+          <path d="M21 15v3M19.5 18h3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>Reserve</span>
+      </div>
+      <div class="step-bar" id="stepBar">
+        <div class="si active" id="si1"><span class="sn">1</span><span class="sl">Search</span></div>
+        <div class="sl-line" id="sl12"></div>
+        <div class="si" id="si2"><span class="sn">2</span><span class="sl">Choose</span></div>
+        <div class="sl-line" id="sl23"></div>
+        <div class="si" id="si3"><span class="sn">3</span><span class="sl">Details</span></div>
+        <div class="sl-line" id="sl34"></div>
+        <div class="si" id="si4"><span class="sn">4</span><span class="sl">Confirmed</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ══ STEP 1 — SEARCH ══════════════════════════════════════ -->
+    <div id="stepSearch" class="app-step">
+
+      <div class="hero">
+        <div class="container hero-inner">
+          <h1 class="hero-title">Find your workspace</h1>
+          <p class="hero-sub">Search café work desks by area — flexible, hourly, ready for you</p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="search-card">
+
+          <!-- Search fields -->
+          <div class="search-fields">
+
+            <div class="sf sf-location">
+              <label for="sLocation">
+                <span class="sf-icon" aria-hidden="true">📍</span> Area
+              </label>
+              <select id="sLocation">
+                <option value="">— Select your area —</option>
+              </select>
+            </div>
+
+            <div class="sf">
+              <label for="sDate">
+                <span class="sf-icon" aria-hidden="true">📅</span> Date
+              </label>
+              <input type="date" id="sDate" required>
+            </div>
+
+            <div class="sf">
+              <label for="sTime">
+                <span class="sf-icon" aria-hidden="true">🕐</span> Start Time
+              </label>
+              <select id="sTime" required>
+                <option value="">Select start time…</option>
+              </select>
+            </div>
+
+            <div class="sf" id="sfDuration">
+              <label for="sDuration">
+                <span class="sf-icon" aria-hidden="true">⏱️</span> Duration
+              </label>
+              <select id="sDuration">
+                <option value="60">1 hour</option>
+                <option value="120">2 hours</option>
+                <option value="180">3 hours</option>
+                <option value="240">4 hours</option>
+                <option value="480">Full day (8 hrs)</option>
+              </select>
+            </div>
+
+          </div><!-- /search-fields -->
+
+          <div class="search-error hidden" id="searchError" role="alert"></div>
+
+          <button class="btn-search" id="btnSearch" disabled>
+            <span class="btn-search-label">Search Available</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+        </div><!-- /search-card -->
+      </div>
+
+    </div><!-- /stepSearch -->
+
+
+    <!-- ══ STEP 2 — RESULTS ══════════════════════════════════════ -->
+    <div id="stepResults" class="app-step hidden">
+      <div class="container">
+
+        <div class="results-hdr">
+          <button class="btn-back" id="btnBackSearch">← Modify search</button>
+          <div class="search-pill" id="searchPill"></div>
+        </div>
+
+        <div class="results-count" id="resultsCount"></div>
+        <div class="venue-grid" id="resultsGrid"></div>
+
+      </div>
+    </div><!-- /stepResults -->
+
+
+    <!-- ══ STEP 3 — BOOKING FORM ═════════════════════════════════ -->
+    <div id="stepForm" class="app-step hidden">
+      <div class="container">
+
+        <button class="btn-back" id="btnBackResults">← Back to results</button>
+
+        <!-- Selected venue banner -->
+        <div class="venue-banner" id="venueBanner"></div>
+
+        <!-- Booking summary (date / start→end time / duration / price) -->
+        <div class="booking-summary" id="bookingSummary"></div>
+
+        <!-- Desk picker -->
+        <div id="deskPickerWrap" class="hidden">
+          <div class="desk-picker-header">
+            <h2 class="desk-picker-title">Choose Your Work Desk</h2>
+            <p class="desk-picker-sub">Select a desk — price and total shown per booking</p>
+          </div>
+          <div class="desk-grid" id="deskGrid"></div>
+          <div class="desk-error hidden" id="deskError" role="alert"></div>
+        </div>
+
+        <!-- Form — personal details + accessibility -->
+        <form class="booking-form" id="bookingForm" novalidate>
+
+          <section class="form-section">
+            <h2 class="section-title">Your Details</h2>
+            <div class="form-row cols-3">
+              <div class="field">
+                <label for="fName">Full Name</label>
+                <input type="text" id="fName" name="customer_name" required placeholder="Jane Smith" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="fEmail">Email</label>
+                <input type="email" id="fEmail" name="customer_email" required placeholder="jane@example.com" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="fPhone">Phone <span class="label-optional">(optional)</span></label>
+                <input type="tel" id="fPhone" name="customer_phone" placeholder="+91 98765 43210" autocomplete="tel">
+              </div>
+            </div>
+          </section>
+
+          <!-- Accessibility -->
+          <section class="form-section">
+            <h2 class="section-title">Accessibility</h2>
+            <label class="toggle-row" for="fAccessible">
+              <span class="toggle-switch-wrap">
+                <input type="checkbox" id="fAccessible" name="needs_accessibility" role="switch">
+                <span class="toggle-track" aria-hidden="true"></span>
+              </span>
+              <span class="toggle-copy">
+                <strong>Accessibility assistance needed</strong>
+                <small>Wheelchair access, mobility aids, visual or hearing support</small>
+              </span>
+            </label>
+            <div class="field hidden" id="accessNotesWrap">
+              <label for="fAccessNotes">Please describe your needs</label>
+              <textarea id="fAccessNotes" name="accessibility_notes" rows="2"
+                placeholder="e.g. Wheelchair user, require ramp access and extra space…"></textarea>
+            </div>
+          </section>
+
+          <!-- Special requests -->
+          <section class="form-section">
+            <h2 class="section-title">Special Requests <span class="label-optional">(optional)</span></h2>
+            <div class="field">
+              <textarea id="fSpecial" name="special_requests" rows="2"
+                placeholder="Quiet zone preference, extra monitor, standing mat? Let us know…"></textarea>
+            </div>
+          </section>
+
+          <div class="form-error hidden" id="formError" role="alert" aria-live="polite"></div>
+
+          <button type="submit" class="btn-book" id="btnSubmit">
+            <span class="btn-label">Confirm Reservation</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+
+        </form>
+      </div>
+    </div><!-- /stepForm -->
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Reserve — Flexible café workspace booking</div>
+  </footer>
+
+  <!-- ── Confirmation Modal ───────────────────────────────────── -->
+  <div class="modal-overlay hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal">
+      <div class="modal-success-ring">
+        <div class="modal-check" aria-hidden="true">✓</div>
+      </div>
+      <h2 id="modalHeading" class="modal-heading">Booking Confirmed!</h2>
+      <p class="modal-sub">Your desk is reserved. Save your code below.</p>
+      <div class="confirm-ticket" id="confirmTicket"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnNewBooking">New Search</button>
+        <button class="btn-close-modal" id="btnCloseModal" aria-label="Close">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

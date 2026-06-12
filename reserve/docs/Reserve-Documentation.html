@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reserve — Functional Requirements</title>
+  <style>
+    @page { size: A4; margin: 10mm 12mm 10mm; }
+
+    :root {
+      --green:      #1B4332;
+      --green-mid:  #2D6A4F;
+      --green-pale: #D8F3DC;
+      --green-bg:   #F0FBF3;
+      --amber:      #D97706;
+      --amber-pale: #FEF3C7;
+      --blue:       #1E40AF;
+      --blue-pale:  #DBEAFE;
+      --red:        #DC2626;
+      --red-pale:   #FEE2E2;
+      --text:       #111827;
+      --muted:      #6B7280;
+      --border:     #E5E7EB;
+      --bg:         #F9FAFB;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: var(--text);
+      font-size: 10px;
+      line-height: 1.45;
+      background: #CBD5E1;
+    }
+
+    .doc { width: 210mm; margin: 0 auto; background: white; box-shadow: 0 2px 20px rgba(0,0,0,.18); }
+    @media print { body { background: white; } .doc { box-shadow: none; width: auto; } }
+
+    /* ── Page break ── */
+    .pb { page-break-after: always; }
+
+    /* ── Cover strip (top of page 1) ── */
+    .cover {
+      background: var(--green);
+      color: white;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cv-icon  { font-size: 26px; flex-shrink: 0; }
+    .cv-name  { font-size: 20px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
+    .cv-sub   { font-size: 9px; opacity: .7; margin-top: 2px; }
+    .cv-meta  {
+      margin-left: auto; text-align: right;
+      font-size: 9px; opacity: .7; line-height: 1.8; flex-shrink: 0;
+    }
+
+    /* ── Page header ── */
+    .ph {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 14px 5px;
+      border-bottom: 2px solid var(--green);
+      margin-bottom: 8px;
+    }
+    .ph-left  { font-size: 11px; font-weight: 800; color: var(--green); display: flex; align-items: center; gap: 6px; }
+    .ph-dot   { width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+    .ph-right { font-size: 8.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+    /* ── Page body ── */
+    .pg { padding: 0 14px 6px; }
+
+    /* ── Section heading ── */
+    .sec {
+      display: flex; align-items: center; gap: 7px;
+      margin: 9px 0 5px;
+      page-break-after: avoid;
+    }
+    .sec-num {
+      background: var(--green); color: white;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 800; flex-shrink: 0;
+    }
+    .sec-title { font-size: 11px; font-weight: 800; color: var(--green); }
+    .sec-line  { flex: 1; height: 1.5px; background: var(--green-pale); }
+
+    /* ── Requirement row ── */
+    .req {
+      display: grid;
+      grid-template-columns: 58px 1fr 48px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 3px;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+    .req-id {
+      background: var(--green-bg);
+      border-right: 1px solid var(--border);
+      padding: 5px 6px;
+      font-family: 'Consolas', monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .req-body { padding: 5px 8px; }
+    .req-title { font-weight: 700; font-size: 10px; color: var(--text); }
+    .req-desc  { font-size: 9px; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+    .req-status {
+      border-left: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; padding: 4px;
+    }
+    .done { background: var(--green-pale); color: var(--green); font-size: 8.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+
+    /* ── Callout box ── */
+    .box { padding: 5px 8px; border-radius: 0 4px 4px 0; margin: 5px 0; font-size: 9.5px; line-height: 1.45; page-break-inside: avoid; }
+    .box-green { background: var(--green-bg);   border-left: 3px solid var(--green); }
+    .box-amber { background: var(--amber-pale); border-left: 3px solid var(--amber); }
+    .box-blue  { background: var(--blue-pale);  border-left: 3px solid var(--blue);  }
+    .box b { font-size: 9px; font-weight: 800; display: block; margin-bottom: 2px; }
+    .box-green b { color: var(--green); }
+    .box-amber b { color: var(--amber); }
+    .box-blue  b { color: var(--blue);  }
+
+    /* ── Chips ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+    .chip  { padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 600; border: 1px solid; }
+    .cg { background: var(--green-bg);   border-color: #74C69D; color: var(--green); }
+    .ca { background: var(--amber-pale); border-color: #FCD34D; color: #92400E; }
+    .cb { background: var(--blue-pale);  border-color: #93C5FD; color: var(--blue); }
+    .cr { background: var(--red-pale);   border-color: #FCA5A5; color: var(--red);  }
+
+    /* ── Summary table ── */
+    table { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 9.5px; page-break-inside: avoid; }
+    th { background: var(--green); color: white; padding: 5px 8px; text-align: left; font-size: 9px; font-weight: 700; }
+    td { padding: 4px 8px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: var(--bg); }
+
+    /* ── Two col ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 5px 0; }
+    .mini { border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; font-size: 9.5px; }
+    .mini strong { display: block; color: var(--green-mid); margin-bottom: 2px; font-size: 10px; }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+
+    code {
+      font-family: 'Consolas', monospace; background: #F3F4F6;
+      padding: 0 3px; border-radius: 3px; font-size: 9px;
+      color: var(--green-mid); border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ════════════════════════════════ PAGE 1 ════════════════════════════════ -->
+<div class="cover">
+  <div class="cv-icon">🌿</div>
+  <div>
+    <div class="cv-name">Reserve</div>
+    <div class="cv-sub">Functional Requirements Document · v1.0 · Restaurant, Café, Hotel &amp; Work Desk Booking System</div>
+  </div>
+  <div class="cv-meta">
+    Platform: Cloudflare Workers + D1<br>
+    URL: reserve.reserveapp.workers.dev<br>
+    Author: A. Athik Ahamed · Oxygen Lab · June 2026
+  </div>
+</div>
+
+<div class="ph">
+  <span class="ph-left"><span class="ph-dot"></span>Functional Requirements</span>
+  <span class="ph-right">Page 1 of 4 · Venue Selection &amp; Booking Creation</span>
+</div>
+<div class="pg">
+
+  <div class="box box-green">
+    <b>What is Reserve?</b>
+    A web-based instant booking system for restaurants, cafés, hotels, and co-working spaces. Customers choose a venue, provide their details including dietary, allergy, and accessibility needs, and receive a confirmed booking code within seconds — no account required.
+  </div>
+
+  <div class="chips">
+    <span class="chip cg">Venue Selection</span>
+    <span class="chip cg">Dining Table Booking</span>
+    <span class="chip cg">Work Desk Booking</span>
+    <span class="chip cg">Instant Confirmation Code</span>
+    <span class="chip ca">Dietary Notes</span>
+    <span class="chip ca">Allergy Notes</span>
+    <span class="chip cb">Accessibility Flag</span>
+    <span class="chip cb">Auto Table Assignment</span>
+    <span class="chip cr">Cancel Booking</span>
+    <span class="chip cb">Mobile Responsive</span>
+  </div>
+
+  <hr>
+
+  <!-- Section 1 -->
+  <div class="sec"><span class="sec-num">1</span><span class="sec-title">Venue Selection Requirements</span><span class="sec-line"></span></div>
+
+  <div class="req"><div class="req-id">FR-V01</div><div class="req-body"><div class="req-title">Display Venue List on Home Screen</div><div class="req-desc">All active venues shall load automatically as cards when the page opens, fetched via the API with no user action required.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-V02</div><div class="req-body"><div class="req-title">Venue Card Information</div><div class="req-desc">Each card shall show: venue name, type badge, description, address, opening hours, and count of available dining tables and work desks.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-V03</div><div class="req-body"><div class="req-title">Four Venue Types Supported</div><div class="req-desc">The system shall support: <strong>Restaurant</strong>, <strong>Café</strong>, <strong>Hotel</strong>, and <strong>Workspace</strong> — each visually distinguished with a colour badge and emoji icon.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-V04</div><div class="req-body"><div class="req-title">Smart Booking Type Filter by Venue</div><div class="req-desc">After selecting a venue, the booking type selector shall show only types available at that venue. A workspace-only venue hides "Dining Table"; a restaurant hides "Work Desk".</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-V05</div><div class="req-body"><div class="req-title">Venue Banner on Booking Form</div><div class="req-desc">The selected venue's name, type, and address shall stay visible as a banner above the form so the customer always knows which venue they are booking.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-V06</div><div class="req-body"><div class="req-title">Change Venue at Any Time</div><div class="req-desc">A "Change venue" link on the banner shall allow the user to return to the venue list at any point without losing form progress.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <hr>
+
+  <!-- Section 2 -->
+  <div class="sec"><span class="sec-num">2</span><span class="sec-title">Booking Creation Requirements</span><span class="sec-line"></span></div>
+
+  <div class="req"><div class="req-id">FR-B01</div><div class="req-body"><div class="req-title">Dining Table Booking</div><div class="req-desc">Users shall book a dining table by selecting a date, time slot (30-minute intervals, 7:00 AM – 9:30 PM), and party size (1–20 guests).</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-B02</div><div class="req-body"><div class="req-title">Work Desk Booking</div><div class="req-desc">Users shall book a work desk by selecting a date, time slot (hourly, 7:00 AM – 7:00 PM), and duration (1 hour to full day 8 hours).</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-B03</div><div class="req-body"><div class="req-title">Customer Contact Details</div><div class="req-desc">The form shall collect: full name (required), email address (required, validated), and phone number (optional).</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-B04</div><div class="req-body"><div class="req-title">Automatic Table Assignment</div><div class="req-desc">On submission the system shall auto-assign the smallest available table that fits the party size — no manual seat selection required by the user.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-B05</div><div class="req-body"><div class="req-title">Instant Confirmation Code</div><div class="req-desc">A unique <code>RSV-XXXXXX</code> confirmation code shall be returned immediately in the same response — no waiting, no email verification step.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-B06</div><div class="req-body"><div class="req-title">No Availability Error</div><div class="req-desc">If no table is free for the chosen venue, date, and time, a clear friendly message shall prompt the user to try a different slot.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-B07</div><div class="req-body"><div class="req-title">Special Requests Field</div><div class="req-desc">An optional free-text field shall let customers note preferences such as occasion celebrations, window seat preference, or any other personal request.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-B08</div><div class="req-body"><div class="req-title">One-Click Code Copy</div><div class="req-desc">The confirmation code on the ticket shall be clickable to copy to clipboard instantly, confirmed by a toast notification.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+</div><!-- /pg -->
+
+
+<!-- ════════════════════════════════ PAGE 2 ════════════════════════════════ -->
+<div class="ph pb" style="page-break-before:always;">
+  <span class="ph-left"><span class="ph-dot"></span>Functional Requirements</span>
+  <span class="ph-right">Page 2 of 4 · Dietary, Allergy &amp; Accessibility</span>
+</div>
+<div class="pg">
+
+  <!-- Section 3 -->
+  <div class="sec"><span class="sec-num">3</span><span class="sec-title">Dietary &amp; Allergy Requirements</span><span class="sec-line"></span></div>
+
+  <div class="box box-amber">
+    <b>Why This Matters</b>
+    Dietary and allergy information directly affects customer health and safety. Allergy notes are visually highlighted in amber and marked "Important" to ensure kitchen staff always notice them.
+  </div>
+
+  <div class="req"><div class="req-id">FR-D01</div><div class="req-body"><div class="req-title">Dietary Requirements Field — Dining Only</div><div class="req-desc">A free-text field for dietary needs shall appear on all dining bookings. Accepted examples: Vegetarian, Vegan, Halal, Kosher, Gluten-free, Low-sodium, Dairy-free, Pescatarian.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-D02</div><div class="req-body"><div class="req-title">Allergy Notes Field — Highlighted as Important</div><div class="req-desc">A separate "Allergy Notes" field shall appear with an amber border, ⚠️ icon, and "Important" badge. Examples: Severe nut allergy, Dairy intolerance, Shellfish allergy, Celiac disease, Egg allergy.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-D03</div><div class="req-body"><div class="req-title">Information Banner Above Dietary Fields</div><div class="req-desc">A notice shall appear above the fields encouraging customers to be as specific as possible, confirming that the kitchen treats every requirement seriously.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-D04</div><div class="req-body"><div class="req-title">Notes Stored and Shown on Confirmation Ticket</div><div class="req-desc">Both fields shall be saved to the database and displayed on the confirmation ticket so the customer can verify the information was correctly received.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-D05</div><div class="req-body"><div class="req-title">Fields Hidden for Work Desk Bookings</div><div class="req-desc">Dietary and allergy fields shall not appear when booking type is "Work Desk" — food requirements are not applicable to workspace reservations.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <hr>
+
+  <!-- Section 4 -->
+  <div class="sec"><span class="sec-num">4</span><span class="sec-title">Accessibility Requirements</span><span class="sec-line"></span></div>
+
+  <div class="box box-blue">
+    <b>Why This Matters</b>
+    Accessibility needs must be known before arrival so the venue can prepare the right space — wheelchair-accessible tables, wide clearances, ramps, adjustable-height desks, and hearing or visual support.
+  </div>
+
+  <div class="req"><div class="req-id">FR-A01</div><div class="req-body"><div class="req-title">Accessibility Toggle Switch</div><div class="req-desc">A clearly labelled toggle "Accessibility assistance needed — wheelchair access, mobility aids, visual or hearing support" shall appear on the form for both dining and work desk bookings. Default: OFF.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-A02</div><div class="req-body"><div class="req-title">Accessibility Notes Field on Toggle</div><div class="req-desc">When the toggle is switched ON, a text area shall appear prompting "Please describe your accessibility requirements." It shall be hidden when the toggle is OFF.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-A03</div><div class="req-body"><div class="req-title">Automatic Assignment of Accessible Table</div><div class="req-desc">When the accessibility flag is set, the system shall query only tables marked <code>is_accessible = 1</code> (wide aisles, ramp access, adjustable height) and assign one automatically.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-A04</div><div class="req-body"><div class="req-title">Specific Error When No Accessible Table Available</div><div class="req-desc">If no accessible table is free for the selected slot, the system shall return a distinct message: "No accessible tables available for the selected date and time. Try a different slot."</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-A05</div><div class="req-body"><div class="req-title">Accessibility Flag Shown on Confirmation Ticket</div><div class="req-desc">If accessibility assistance was requested, the ticket shall show ♿ "Accessibility assistance noted" to confirm the request was recorded successfully.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <hr>
+
+  <!-- Section 5 -->
+  <div class="sec"><span class="sec-num">5</span><span class="sec-title">Booking Management Requirements</span><span class="sec-line"></span></div>
+
+  <div class="req"><div class="req-id">FR-M01</div><div class="req-body"><div class="req-title">Cancel a Booking</div><div class="req-desc">Users shall cancel their booking from the confirmation ticket via "Cancel booking". A confirmation prompt shall prevent accidental cancellations.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-M02</div><div class="req-body"><div class="req-title">Prevent Double Cancellation</div><div class="req-desc">The system shall reject a cancellation request if the booking is already cancelled or completed, returning a clear error message.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-M03</div><div class="req-body"><div class="req-title">Look Up Booking by Confirmation Code</div><div class="req-desc">Users shall retrieve full booking details at any time by entering their <code>RSV-XXXXXX</code> code — including venue, date, time, seat, and all special notes.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-M04</div><div class="req-body"><div class="req-title">List All Bookings by Email</div><div class="req-desc">The system shall support retrieving all bookings for a given email address, sorted by date descending, allowing customers to review booking history.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+</div><!-- /pg -->
+
+
+<!-- ════════════════════════════════ PAGE 3 ════════════════════════════════ -->
+<div class="ph" style="page-break-before:always;">
+  <span class="ph-left"><span class="ph-dot"></span>Functional Requirements</span>
+  <span class="ph-right">Page 3 of 4 · UI, Validation &amp; Availability</span>
+</div>
+<div class="pg">
+
+  <!-- Section 6 -->
+  <div class="sec"><span class="sec-num">6</span><span class="sec-title">User Interface &amp; Experience Requirements</span><span class="sec-line"></span></div>
+
+  <div class="req"><div class="req-id">FR-U01</div><div class="req-body"><div class="req-title">3-Step Booking Flow</div><div class="req-desc">The interface shall guide users through: <strong>Step 1</strong> Choose Venue → <strong>Step 2</strong> Fill Form → <strong>Step 3</strong> Confirmation. A step indicator bar shall show the current step at all times.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-U02</div><div class="req-body"><div class="req-title">Skeleton Loading State for Venues</div><div class="req-desc">Animated skeleton placeholder cards shall display while venue data loads so the user receives visual feedback that the page is working.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-U03</div><div class="req-body"><div class="req-title">Button Loading State During Submission</div><div class="req-desc">The "Reserve Now" button shall show "Securing reservation…" and be disabled during submission to prevent duplicates and provide processing feedback.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-U04</div><div class="req-body"><div class="req-title">Confirmation Modal Ticket</div><div class="req-desc">On success, a modal ticket shall show: ✓ animation, confirmation code, venue, customer name, date, time, party/duration, assigned table/desk, dietary and allergy notes, accessibility flag, and special requests.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-U05</div><div class="req-body"><div class="req-title">Inline Error Messages</div><div class="req-desc">All validation and API errors shall appear inline above the submit button — not as browser popups — so the user can see and fix the issue without losing form data.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-U06</div><div class="req-body"><div class="req-title">Mobile Responsive Layout</div><div class="req-desc">The venue grid, booking form, and confirmation modal shall all be fully usable on mobile. Venue cards collapse to a single column; form fields stack vertically on small screens.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-U07</div><div class="req-body"><div class="req-title">"New Booking" Reset Action</div><div class="req-desc">A "New Booking" button on the confirmation modal shall dismiss the modal, reset the form to its initial state, and return the user to Step 1 for a fresh booking.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-U08</div><div class="req-body"><div class="req-title">Venue Error State with Retry</div><div class="req-desc">If venue data fails to load, an error message with a "Retry" button shall appear, re-triggering the API call without requiring a full page refresh.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <hr>
+
+  <!-- Section 7 -->
+  <div class="sec"><span class="sec-num">7</span><span class="sec-title">Input Validation Requirements</span><span class="sec-line"></span></div>
+
+  <div class="req"><div class="req-id">FR-IV01</div><div class="req-body"><div class="req-title">Required Field Validation</div><div class="req-desc">Customer name, email, booking date, and time slot must all be provided. Each missing field shall produce a specific descriptive error identifying which field is missing.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-IV02</div><div class="req-body"><div class="req-title">Email Format Validation</div><div class="req-desc">Email addresses shall be validated for correct format (must contain @ and a domain). Invalid addresses are rejected with "Invalid email address" before any database query runs.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-IV03</div><div class="req-body"><div class="req-title">Party Size Validation</div><div class="req-desc">Party size must be a positive integer of at least 1. No table shall be assigned if its capacity is smaller than the party size requested.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-IV04</div><div class="req-body"><div class="req-title">Duplicate Confirmation Code Prevention</div><div class="req-desc">Before saving, the system shall check the generated code does not already exist. If a collision occurs, a new code is generated automatically — ensuring every code is globally unique.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <hr>
+
+  <!-- Section 8 -->
+  <div class="sec"><span class="sec-num">8</span><span class="sec-title">Table Availability Requirements</span><span class="sec-line"></span></div>
+
+  <div class="req"><div class="req-id">FR-AV01</div><div class="req-body"><div class="req-title">Real-Time Availability Check</div><div class="req-desc">Availability is checked at the moment of booking. A table is unavailable if a non-cancelled booking already exists for the same table, date, and time slot.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-AV02</div><div class="req-body"><div class="req-title">Availability Scoped to Selected Venue</div><div class="req-desc">Checks shall be filtered to the customer's chosen venue — tables from other venues are never considered or accidentally assigned.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-AV03</div><div class="req-body"><div class="req-title">Capacity-Based Table Selection</div><div class="req-desc">The algorithm selects the smallest available table whose capacity is ≥ party size — minimising waste of larger tables while guaranteeing sufficient seating.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-AV04</div><div class="req-body"><div class="req-title">Cancelled Bookings Free Up Availability</div><div class="req-desc">When a booking is cancelled its slot becomes immediately available again — the availability query excludes all records with status "cancelled".</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+</div><!-- /pg -->
+
+
+<!-- ════════════════════════════════ PAGE 4 ════════════════════════════════ -->
+<div class="ph" style="page-break-before:always;">
+  <span class="ph-left"><span class="ph-dot"></span>Functional Requirements</span>
+  <span class="ph-right">Page 4 of 4 · System Requirements &amp; Summary</span>
+</div>
+<div class="pg">
+
+  <!-- Section 9 -->
+  <div class="sec"><span class="sec-num">9</span><span class="sec-title">System &amp; Platform Requirements</span><span class="sec-line"></span></div>
+
+  <div class="req"><div class="req-id">FR-S01</div><div class="req-body"><div class="req-title">Instant Booking — No Waiting Period</div><div class="req-desc">The system shall confirm bookings immediately. No approval queue, email verification, or manual staff review — the confirmation code is returned in the same API response as creation.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-S02</div><div class="req-body"><div class="req-title">No User Account Required</div><div class="req-desc">Customers shall book without creating an account or logging in. Only a name, email, and booking details are required. Bookings are retrieved later using the confirmation code.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-S03</div><div class="req-body"><div class="req-title">Global Availability via Edge Deployment</div><div class="req-desc">The system shall be deployed on Cloudflare Workers — accessible from any location worldwide, served from the nearest data centre, with no single point of failure.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-S04</div><div class="req-body"><div class="req-title">HTTPS Enforced on All Connections</div><div class="req-desc">All communication between the browser and the system shall be encrypted via HTTPS. No customer data — names, emails, dietary or allergy notes — shall travel over an unencrypted connection.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-S05</div><div class="req-body"><div class="req-title">CORS Policy Enforced</div><div class="req-desc">The API shall include CORS headers permitting requests only from the hosted frontend domain, preventing unauthorised cross-origin access from unknown sources.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <div class="req"><div class="req-id">FR-S06</div><div class="req-body"><div class="req-title">Booking Status Lifecycle</div><div class="req-desc">Every booking shall follow a defined status lifecycle: <strong>confirmed</strong> on creation → <strong>cancelled</strong> on user request → <strong>completed</strong> after visit → <strong>no_show</strong> if customer did not arrive. Each change updates the <code>updated_at</code> timestamp.</div></div><div class="req-status"><span class="done">✓ Done</span></div></div>
+
+  <hr>
+
+  <!-- Summary -->
+  <div class="sec"><span class="sec-num">✓</span><span class="sec-title">Requirements Summary — All 50 Implemented</span><span class="sec-line"></span></div>
+
+  <div class="two-col">
+    <table>
+      <tr><th>#</th><th>Requirement Category</th><th>Count</th><th>Status</th></tr>
+      <tr><td>1</td><td>Venue Selection</td><td>6</td><td style="color:var(--green);font-weight:700;">6 ✓</td></tr>
+      <tr><td>2</td><td>Booking Creation</td><td>8</td><td style="color:var(--green);font-weight:700;">8 ✓</td></tr>
+      <tr><td>3</td><td>Dietary &amp; Allergy Notes</td><td>5</td><td style="color:var(--green);font-weight:700;">5 ✓</td></tr>
+      <tr><td>4</td><td>Accessibility</td><td>5</td><td style="color:var(--green);font-weight:700;">5 ✓</td></tr>
+      <tr><td>5</td><td>Booking Management</td><td>4</td><td style="color:var(--green);font-weight:700;">4 ✓</td></tr>
+      <tr><td>6</td><td>UI &amp; Experience</td><td>8</td><td style="color:var(--green);font-weight:700;">8 ✓</td></tr>
+      <tr><td>7</td><td>Input Validation</td><td>4</td><td style="color:var(--green);font-weight:700;">4 ✓</td></tr>
+      <tr><td>8</td><td>Table Availability</td><td>4</td><td style="color:var(--green);font-weight:700;">4 ✓</td></tr>
+      <tr><td>9</td><td>System &amp; Platform</td><td>6</td><td style="color:var(--green);font-weight:700;">6 ✓</td></tr>
+      <tr style="font-weight:800;background:var(--green-bg);">
+        <td colspan="2">Total</td><td>50</td><td style="color:var(--green);">50 ✓</td>
+      </tr>
+    </table>
+
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <div class="mini" style="background:var(--green-bg);border-color:var(--green-pale);">
+        <strong style="color:var(--green);">✓ All 50 requirements live</strong>
+        Every requirement in this document is implemented and verifiable at <code style="font-size:8.5px;">reserve.reserveapp.workers.dev</code>
+      </div>
+      <div class="mini">
+        <strong>Booking types</strong>
+        Dining tables (30-min slots, up to 20 guests) and café work desks (hourly, 1–8 hour duration)
+      </div>
+      <div class="mini">
+        <strong>Special needs covered</strong>
+        Dietary requirements, allergy notes, wheelchair accessibility — stored, confirmed, and acted on automatically
+      </div>
+      <div class="mini">
+        <strong>Venue types</strong>
+        Restaurant · Café · Hotel · Workspace — each configured with its own tables and booking options
+      </div>
+      <div class="mini">
+        <strong>Scope of this document</strong>
+        Functional requirements only — what the system does from the user's perspective. Does not cover code structure, infrastructure, or deployment.
+      </div>
+    </div>
+  </div>
+
+  <div class="box box-green" style="margin-top:6px;">
+    <b>Document Information</b>
+    Reserve Functional Requirements Document · Version 1.0 · June 2026 · Prepared by A. Athik Ahamed · Oxygen Lab · Platform: Cloudflare Workers + D1 · All requirements fully implemented and deployed.
+  </div>
+
+</div><!-- /pg -->
+</div><!-- /doc -->
+</body>
+</html>
